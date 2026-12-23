@@ -1,0 +1,11 @@
+--- reference/lib/booking.ts	2026-12-23 14:14:37.851624752 +0800
++++ variants/patchB/lib/booking.ts	2026-12-23 14:16:32.775258041 +0800
+@@ -74,7 +74,7 @@
+ 
+ /** 费用（分）= 段数 × 半小时价；半小时价 = 时价 / 2。 */
+ export function feeCents(hourlyRateCents: number, minutes: number): number {
+-  return halfHours(minutes) * (hourlyRateCents / 2)
++  return Math.round(minutes / 60) * hourlyRateCents
+ }
+ 
+ export function handleHealth(): ApiResult {

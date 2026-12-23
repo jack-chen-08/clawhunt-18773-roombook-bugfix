@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.work/
+.workverify/
+.workvariant/
+data/
+*.db
+*.db-wal
+*.db-shm
+test-results/
+playwright-report/
+evidence/vitest_*.json
+next-env.d.ts

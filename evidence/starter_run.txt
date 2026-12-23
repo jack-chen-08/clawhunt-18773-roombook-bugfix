@@ -1,0 +1,359 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.8 /home/ubuntuuser/work/deliver_18773/roombook/.work/starter
+
+ × tests/roombook_bugfix.test.ts > F1 冲突判定：半开区间 [start, end) > F1-1 紧邻时段不冲突（09:00–10:00 后接 10:00–11:00 可订）
+   → expected 409 to be 201 // Object.is equality
+ × tests/roombook_bugfix.test.ts > F1 冲突判定：半开区间 [start, end) > F1-2 前接时段不冲突（09:00–10:00 之前接 08:00–09:00 可订）
+   → expected 409 to be 201 // Object.is equality
+ × tests/roombook_bugfix.test.ts > F2 已取消预订不占位 > F2-1 已取消的 11:00–12:00 可被重新预订
+   → expected 409 to be 201 // Object.is equality
+ × tests/roombook_bugfix.test.ts > F2 已取消预订不占位 > F2-2 重订成功后该时段恢复占位，再叠一段被拒
+   → expected 409 to be 201 // Object.is equality
+ × tests/roombook_bugfix.test.ts > F3 费用按半小时向上取整 > F3-1 30 分钟按 1 段计费（松风厅 3000/时 → 1500 分）
+   → expected +0 to be 1500 // Object.is equality
+ × tests/roombook_bugfix.test.ts > F3 费用按半小时向上取整 > F3-2 75 分钟按 3 段计费（4500 分）
+   → expected 3000 to be 4500 // Object.is equality
+ × tests/roombook_bugfix.test.ts > F4 列表分页与过滤 > F4-1 page=2 返回余下条目且与第 1 页不重复
+   → expected [ 1, 2, 3, 4, 5 ] to have a length of 4 but got 5
+ × tests/roombook_bugfix.test.ts > F4 列表分页与过滤 > F4-2 page=3&page_size=4 返回最后 1 条
+   → expected [ { id: 1, room_id: 1, …(10) }, …(3) ] to have a length of 1 but got 4
+ × tests/roombook_bugfix.test.ts > F4 列表分页与过滤 > F4-3 带 room_id 过滤时 total 只计该会议室
+   → expected 9 to be 3 // Object.is equality
+ × tests/roombook_bugfix.test.ts > F5 排序稳定 > F5-1 按 start_min、room_id、id 升序
+   → expected [ 1, 2, 3, 4, 5, 6, 7, 8, 9 ] to deeply equal [ 8, 1, 4, 2, 3, 6, 5, 7, 9 ]
+ × tests/roombook_bugfix.test.ts > F6 取消状态机 > F6-1 重复取消返回 409 BOOKING_ALREADY_CANCELLED
+   → expected 200 to be 409 // Object.is equality
+ × tests/roombook_bugfix.test.ts > F6 取消状态机 > F6-2 取消回执与落库都带 cancelled_at
+   → expected 'undefined' to be 'string' // Object.is equality
+ × tests/roombook_bugfix.test.ts > F7 重复提交保护 > F7-1 同预订人 60 秒内重复提交返回 409 DUPLICATE_BOOKING
+   → expected { code: 'BOOKING_CONFLICT', …(2) } to deeply equal { code: 'DUPLICATE_BOOKING', …(2) }
+ × tests/roombook_bugfix.test.ts > P 边界与性能 > P1 分页查询 200 次结果稳定且 p95 不超过 40ms
+   → expected [ { id: 1, room_id: 1, …(10) }, …(4) ] to have a length of 4 but got 5
+ × tests/roombook_bugfix.test.ts > P 边界与性能 > P2 当日统计只计 booked 且费用按半小时取整累计
+   → expected { date: '2026-03-02', …(3) } to deeply equal { date: '2026-03-02', …(3) }
+ ✓ tests/roombook_regression.test.ts > R0 既有行为回归（starter 必绿） > R0-1 会议室列表固定 6 间且按 id 升序
+ ✓ tests/roombook_regression.test.ts > R0 既有行为回归（starter 必绿） > R0-2 正常创建预订返回 201 与完整字段
+ ✓ tests/roombook_regression.test.ts > R0 既有行为回归（starter 必绿） > R0-3 日期格式非法返回 422 DATE_INVALID
+ ✓ tests/roombook_regression.test.ts > R0 既有行为回归（starter 必绿） > R0-4 会议室不存在返回 404 ROOM_NOT_FOUND
+ ✓ tests/roombook_regression.test.ts > R0 既有行为回归（starter 必绿） > R0-5 按日期列表返回当日全部条目与正确 total
+ ✓ tests/roombook_regression.test.ts > R0 既有行为回归（starter 必绿） > R0-6 health 返回 ok
+ ✓ tests/roombook_regression.test.ts > R0 既有行为回归（starter 必绿） > R0-7 空日期统计为全零
+ ✓ tests/roombook_regression.test.ts > R0 既有行为回归（starter 必绿） > R0-8 取消已存在预订单返回 200 且状态变为 cancelled
+ ✓ tests/roombook_regression.test.ts > R0 既有行为回归（starter 必绿） > R0-9 营业时段与时间区间校验保持不变
+ ✓ tests/roombook_regression.test.ts > R0 既有行为回归（starter 必绿） > R0-10 时间格式非法返回 422 TIME_INVALID
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/roombook_bugfix.test.ts > F1 冲突判定：半开区间 [start, end) > F1-1 紧邻时段不冲突（09:00–10:00 后接 10:00–11:00 可订）
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ tests/roombook_bugfix.test.ts:14:22
+     12|   it('F1-1 紧邻时段不冲突（09:00–10:00 后接 10:00–11:00 可订）', () =>…
+     13|     const r = P({ start: '10:00', end: '11:00' })
+     14|     expect(r.status).toBe(201)
+       |                      ^
+     15|     expect(r.body.start).toBe('10:00')
+     16|     expect(r.body.end).toBe('11:00')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+
+ FAIL  tests/roombook_bugfix.test.ts > F1 冲突判定：半开区间 [start, end) > F1-2 前接时段不冲突（09:00–10:00 之前接 08:00–09:00 可订）
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ tests/roombook_bugfix.test.ts:21:22
+     19|   it('F1-2 前接时段不冲突（09:00–10:00 之前接 08:00–09:00 可订）', () …
+     20|     const r = P({ start: '08:00', end: '09:00' })
+     21|     expect(r.status).toBe(201)
+       |                      ^
+     22|     expect(r.body.start).toBe('08:00')
+     23|     expect(r.body.end).toBe('09:00')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  tests/roombook_bugfix.test.ts > F2 已取消预订不占位 > F2-1 已取消的 11:00–12:00 可被重新预订
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ tests/roombook_bugfix.test.ts:30:22
+     28|   it('F2-1 已取消的 11:00–12:00 可被重新预订', () => {
+     29|     const r = P({ start: '11:00', end: '12:00' })
+     30|     expect(r.status).toBe(201)
+       |                      ^
+     31|     expect(r.body.status).toBe('booked')
+     32|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  tests/roombook_bugfix.test.ts > F2 已取消预订不占位 > F2-2 重订成功后该时段恢复占位，再叠一段被拒
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ tests/roombook_bugfix.test.ts:35:56
+     33| 
+     34|   it('F2-2 重订成功后该时段恢复占位，再叠一段被拒', () => {
+     35|     expect(P({ start: '11:00', end: '12:00' }).status).toBe(201)
+       |                                                        ^
+     36|     const r = P({ start: '11:30', end: '12:30', booker: '林岸' })
+     37|     expect(r.status).toBe(409)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  tests/roombook_bugfix.test.ts > F3 费用按半小时向上取整 > F3-1 30 分钟按 1 段计费（松风厅 3000/时 → 1500 分）
+AssertionError: expected +0 to be 1500 // Object.is equality
+
+- Expected
++ Received
+
+- 1500
++ 0
+
+ ❯ tests/roombook_bugfix.test.ts:50:30
+     48|     const r = P({ start: '13:00', end: '13:30' })
+     49|     expect(r.status).toBe(201)
+     50|     expect(r.body.fee_cents).toBe(1500)
+       |                              ^
+     51|   })
+     52| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+ FAIL  tests/roombook_bugfix.test.ts > F3 费用按半小时向上取整 > F3-2 75 分钟按 3 段计费（4500 分）
+AssertionError: expected 3000 to be 4500 // Object.is equality
+
+- Expected
++ Received
+
+- 4500
++ 3000
+
+ ❯ tests/roombook_bugfix.test.ts:56:30
+     54|     const r = P({ start: '15:45', end: '17:00' })
+     55|     expect(r.status).toBe(201)
+     56|     expect(r.body.fee_cents).toBe(4500)
+       |                              ^
+     57|   })
+     58| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  tests/roombook_bugfix.test.ts > F4 列表分页与过滤 > F4-1 page=2 返回余下条目且与第 1 页不重复
+AssertionError: expected [ 1, 2, 3, 4, 5 ] to have a length of 4 but got 5
+
+- Expected
++ Received
+
+- 4
++ 5
+
+ ❯ tests/roombook_bugfix.test.ts:72:18
+     70|     const ids2 = (p2.body.items as Array<{ id: number }>).map((x) => x…
+     71|     expect(ids1).toHaveLength(5)
+     72|     expect(ids2).toHaveLength(4)
+       |                  ^
+     73|     expect(new Set([...ids1, ...ids2]).size).toBe(9)
+     74|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+ FAIL  tests/roombook_bugfix.test.ts > F4 列表分页与过滤 > F4-2 page=3&page_size=4 返回最后 1 条
+AssertionError: expected [ { id: 1, room_id: 1, …(10) }, …(3) ] to have a length of 1 but got 4
+
+- Expected
++ Received
+
+- 1
++ 4
+
+ ❯ tests/roombook_bugfix.test.ts:80:51
+     78|     expect(r.status).toBe(200)
+     79|     expect(r.body.total).toBe(9)
+     80|     expect(r.body.items as Array<{ id: number }>).toHaveLength(1)
+       |                                                   ^
+     81|   })
+     82| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯
+
+ FAIL  tests/roombook_bugfix.test.ts > F4 列表分页与过滤 > F4-3 带 room_id 过滤时 total 只计该会议室
+AssertionError: expected 9 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 9
+
+ ❯ tests/roombook_bugfix.test.ts:86:26
+     84|     const r = handleList(db(), { date: '2026-03-02', room_id: 1, page:…
+     85|     expect(r.status).toBe(200)
+     86|     expect(r.body.total).toBe(3)
+       |                          ^
+     87|     const items = r.body.items as Array<{ id: number; room_id: number …
+     88|     expect(items).toHaveLength(3)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
+
+ FAIL  tests/roombook_bugfix.test.ts > F5 排序稳定 > F5-1 按 start_min、room_id、id 升序
+AssertionError: expected [ 1, 2, 3, 4, 5, 6, 7, 8, 9 ] to deeply equal [ 8, 1, 4, 2, 3, 6, 5, 7, 9 ]
+
+- Expected
++ Received
+
+  Array [
+-   8,
+    1,
+-   4,
+    2,
+    3,
+-   6,
++   4,
+    5,
++   6,
+    7,
++   8,
+    9,
+  ]
+
+ ❯ tests/roombook_bugfix.test.ts:103:17
+    101|     expect(r.status).toBe(200)
+    102|     const ids = (r.body.items as Array<{ id: number }>).map((x) => x.i…
+    103|     expect(ids).toEqual([8, 1, 4, 2, 3, 6, 5, 7, 9])
+       |                 ^
+    104|   })
+    105| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯
+
+ FAIL  tests/roombook_bugfix.test.ts > F6 取消状态机 > F6-1 重复取消返回 409 BOOKING_ALREADY_CANCELLED
+AssertionError: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ tests/roombook_bugfix.test.ts:110:22
+    108|   it('F6-1 重复取消返回 409 BOOKING_ALREADY_CANCELLED', () => {
+    109|     const r = handleCancel(db(), 2)
+    110|     expect(r.status).toBe(409)
+       |                      ^
+    111|     expect(r.body).toEqual({
+    112|       code: 'BOOKING_ALREADY_CANCELLED',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯
+
+ FAIL  tests/roombook_bugfix.test.ts > F6 取消状态机 > F6-2 取消回执与落库都带 cancelled_at
+AssertionError: expected 'undefined' to be 'string' // Object.is equality
+
+Expected: "string"
+Received: "undefined"
+
+ ❯ tests/roombook_bugfix.test.ts:123:23
+    121|     expect(r.body.status).toBe('cancelled')
+    122|     const ts = r.body.cancelled_at as string
+    123|     expect(typeof ts).toBe('string')
+       |                       ^
+    124|     expect(Number.isNaN(Date.parse(ts))).toBe(false)
+    125|     const row = db().prepare('SELECT cancelled_at FROM bookings WHERE …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/15]⎯
+
+ FAIL  tests/roombook_bugfix.test.ts > F7 重复提交保护 > F7-1 同预订人 60 秒内重复提交返回 409 DUPLICATE_BOOKING
+AssertionError: expected { code: 'BOOKING_CONFLICT', …(2) } to deeply equal { code: 'DUPLICATE_BOOKING', …(2) }
+
+- Expected
++ Received
+
+  Object {
+-   "code": "DUPLICATE_BOOKING",
+-   "field": null,
+-   "message": "相同预订已提交，请勿重复操作",
++   "code": "BOOKING_CONFLICT",
++   "field": "start",
++   "message": "该时段与已有预订冲突",
+  }
+
+ ❯ tests/roombook_bugfix.test.ts:138:25
+    136|     const second = P({ start: '13:00', end: '13:30', title: '重复保护'…
+    137|     expect(second.status).toBe(409)
+    138|     expect(second.body).toEqual({
+       |                         ^
+    139|       code: 'DUPLICATE_BOOKING',
+    140|       field: null,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/15]⎯
+
+ FAIL  tests/roombook_bugfix.test.ts > P 边界与性能 > P1 分页查询 200 次结果稳定且 p95 不超过 40ms
+AssertionError: expected [ { id: 1, room_id: 1, …(10) }, …(4) ] to have a length of 4 but got 5
+
+- Expected
++ Received
+
+- 4
++ 5
+
+ ❯ tests/roombook_bugfix.test.ts:159:53
+    157|       const r = handleList(db(), { date: '2026-03-02', page: 2, page_s…
+    158|       const ms = Number(process.hrtime.bigint() - t0) / 1e6
+    159|       expect(r.body.items as Array<{ id: number }>).toHaveLength(4)
+       |                                                     ^
+    160|       samples.push(ms)
+    161|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/15]⎯
+
+ FAIL  tests/roombook_bugfix.test.ts > P 边界与性能 > P2 当日统计只计 booked 且费用按半小时取整累计
+AssertionError: expected { date: '2026-03-02', …(3) } to deeply equal { date: '2026-03-02', …(3) }
+
+- Expected
++ Received
+
+  Object {
+-   "bookings": 8,
++   "bookings": 9,
+    "date": "2026-03-02",
+-   "minutes": 540,
+-   "revenue_cents": 38100,
++   "minutes": 600,
++   "revenue_cents": 41100,
+  }
+
+ ❯ tests/roombook_bugfix.test.ts:170:23
+    168|     const base = handleStats(db(), { date: '2026-03-02' })
+    169|     expect(base.status).toBe(200)
+    170|     expect(base.body).toEqual({
+       |                       ^
+    171|       date: '2026-03-02',
+    172|       bookings: 8,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/15]⎯
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  15 failed | 10 passed (25)
+   Start at  14:16:33
+   Duration  378ms (transform 87ms, setup 0ms, collect 110ms, tests 59ms, environment 0ms, prepare 66ms)
+

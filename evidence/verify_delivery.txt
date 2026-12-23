@@ -1,0 +1,19 @@
+== 1/9 starter 基线 ==
+  passed=10/25 failed=15 -> OK
+== 2/9 reference ==
+  passed=25/25 -> OK
+== 3/9 patchA（只修冲突边界+已取消占位，应红 11 条）==
+  failed=['F3-1', 'F3-2', 'F4-1', 'F4-2', 'F4-3', 'F5-1', 'F6-1', 'F6-2', 'F7-1', 'P1', 'P2'] -> OK
+== 4/9 patchB（按整小时四舍五入计费，应红 F3-1/F3-2/P2）==
+  failed=['F3-1', 'F3-2', 'P2'] -> OK
+== 5/9 alt1（JS 过滤+JS 排序切片，应全绿）==
+  passed=25/25 -> OK
+== 6/9 alt2（COUNT 探冲突+位运算计费+条件更新，应全绿）==
+  passed=25/25 -> OK
+== 7/9 e2e ==
+    6 passed (20.5s) -> OK
+== 8/9 tests/e2e 清单校验 ==
+  tests/e2e 校验通过 -> OK
+== 9/9 正文禁词扫描 ==
+  正文禁词 0 命中 -> OK
+RESULT: PASS

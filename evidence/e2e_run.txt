@@ -1,0 +1,11 @@
+
+Running 6 tests using 1 worker
+
+  ✓  1 flow.spec.ts:5:5 › E1 提交成功后列表立刻出现新预订（含相邻时段不冲突） (335ms)
+  ✓  2 flow.spec.ts:18:5 › E2 冲突时页面展示服务端错误文案 (226ms)
+  ✓  3 flow.spec.ts:28:5 › E3 已取消行显示已取消且没有取消按钮 (157ms)
+  ✓  4 flow.spec.ts:34:5 › E4 取消按钮把行切到已取消并隐藏按钮 (318ms)
+  ✓  5 flow.spec.ts:43:5 › E5 刷新后取消状态仍来自服务端 (257ms)
+  ✓  6 flow.spec.ts:50:5 › E6 当日收入随取消下降且按半小时取整累计 (380ms)
+
+  6 passed (15.3s)

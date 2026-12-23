@@ -1,0 +1,14 @@
+--- lib/booking.ts	2026-12-23 14:08:28.408263362 +0800
++++ variants/patchA/lib/booking.ts	2026-12-23 14:16:32.775074542 +0800
+@@ -57,8 +57,9 @@
+     SELECT id FROM bookings
+     WHERE room_id = ?
+       AND date = ?
+-      AND start_min <= ?
+-      AND end_min >= ?
++      AND status = 'booked'
++      AND start_min < ?
++      AND end_min > ?
+       AND id <> ?
+     LIMIT 1`
+   return db.prepare(sql).get(roomId, date, endMin, startMin, excludeId ?? -1) as

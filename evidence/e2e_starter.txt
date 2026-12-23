@@ -1,0 +1,35 @@
+
+Running 6 tests using 1 worker
+
+  ✘  1 flow.spec.ts:5:5 › E1 提交成功后列表立刻出现新预订（含相邻时段不冲突） (10.3s)
+  -  2 flow.spec.ts:18:5 › E2 冲突时页面展示服务端错误文案
+  -  3 flow.spec.ts:28:5 › E3 已取消行显示已取消且没有取消按钮
+  -  4 flow.spec.ts:34:5 › E4 取消按钮把行切到已取消并隐藏按钮
+  -  5 flow.spec.ts:43:5 › E5 刷新后取消状态仍来自服务端
+  -  6 flow.spec.ts:50:5 › E6 当日收入随取消下降且按半小时取整累计
+
+
+  1) flow.spec.ts:5:5 › E1 提交成功后列表立刻出现新预订（含相邻时段不冲突） ────────────────────────────────────────────────
+
+    Error: [31mTimed out 10000ms waiting for [39m[2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m
+
+    Locator: getByTestId('ok')
+    Expected string: [32m"已预订"[39m
+    Received: <element(s) not found>
+    Call log:
+    [2m  - expect.toHaveText with timeout 10000ms[22m
+    [2m  - waiting for getByTestId('ok')[22m
+
+
+      10 |   await page.getByTestId('title-input').fill('联调会')
+      11 |   await page.getByTestId('submit-btn').click()
+    > 12 |   await expect(page.getByTestId('ok')).toHaveText('已预订')
+         |                                        ^
+      13 |   const rows = page.locator('[data-testid^="booking-row-"]')
+      14 |   await expect(rows).toHaveCount(4)
+      15 |   await expect(page.locator('[data-testid^="booking-row-"]', { hasText: '联调会' })).toHaveCount(1)
+        at /home/ubuntuuser/work/deliver_18773/roombook/.work/starter/e2e/flow.spec.ts:12:40
+
+  1 failed
+    flow.spec.ts:5:5 › E1 提交成功后列表立刻出现新预订（含相邻时段不冲突） ─────────────────────────────────────────────────
+  5 did not run

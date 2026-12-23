@@ -1,0 +1,35 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.8 /home/ubuntuuser/work/deliver_18773/roombook/.work/alt1
+
+ ✓ tests/roombook_bugfix.test.ts > F1 冲突判定：半开区间 [start, end) > F1-1 紧邻时段不冲突（09:00–10:00 后接 10:00–11:00 可订）
+ ✓ tests/roombook_bugfix.test.ts > F1 冲突判定：半开区间 [start, end) > F1-2 前接时段不冲突（09:00–10:00 之前接 08:00–09:00 可订）
+ ✓ tests/roombook_bugfix.test.ts > F2 已取消预订不占位 > F2-1 已取消的 11:00–12:00 可被重新预订
+ ✓ tests/roombook_bugfix.test.ts > F2 已取消预订不占位 > F2-2 重订成功后该时段恢复占位，再叠一段被拒
+ ✓ tests/roombook_bugfix.test.ts > F3 费用按半小时向上取整 > F3-1 30 分钟按 1 段计费（松风厅 3000/时 → 1500 分）
+ ✓ tests/roombook_bugfix.test.ts > F3 费用按半小时向上取整 > F3-2 75 分钟按 3 段计费（4500 分）
+ ✓ tests/roombook_bugfix.test.ts > F4 列表分页与过滤 > F4-1 page=2 返回余下条目且与第 1 页不重复
+ ✓ tests/roombook_bugfix.test.ts > F4 列表分页与过滤 > F4-2 page=3&page_size=4 返回最后 1 条
+ ✓ tests/roombook_bugfix.test.ts > F4 列表分页与过滤 > F4-3 带 room_id 过滤时 total 只计该会议室
+ ✓ tests/roombook_bugfix.test.ts > F5 排序稳定 > F5-1 按 start_min、room_id、id 升序
+ ✓ tests/roombook_bugfix.test.ts > F6 取消状态机 > F6-1 重复取消返回 409 BOOKING_ALREADY_CANCELLED
+ ✓ tests/roombook_bugfix.test.ts > F6 取消状态机 > F6-2 取消回执与落库都带 cancelled_at
+ ✓ tests/roombook_bugfix.test.ts > F7 重复提交保护 > F7-1 同预订人 60 秒内重复提交返回 409 DUPLICATE_BOOKING
+ ✓ tests/roombook_bugfix.test.ts > P 边界与性能 > P1 分页查询 200 次结果稳定且 p95 不超过 40ms
+ ✓ tests/roombook_bugfix.test.ts > P 边界与性能 > P2 当日统计只计 booked 且费用按半小时取整累计
+ ✓ tests/roombook_regression.test.ts > R0 既有行为回归（starter 必绿） > R0-1 会议室列表固定 6 间且按 id 升序
+ ✓ tests/roombook_regression.test.ts > R0 既有行为回归（starter 必绿） > R0-2 正常创建预订返回 201 与完整字段
+ ✓ tests/roombook_regression.test.ts > R0 既有行为回归（starter 必绿） > R0-3 日期格式非法返回 422 DATE_INVALID
+ ✓ tests/roombook_regression.test.ts > R0 既有行为回归（starter 必绿） > R0-4 会议室不存在返回 404 ROOM_NOT_FOUND
+ ✓ tests/roombook_regression.test.ts > R0 既有行为回归（starter 必绿） > R0-5 按日期列表返回当日全部条目与正确 total
+ ✓ tests/roombook_regression.test.ts > R0 既有行为回归（starter 必绿） > R0-6 health 返回 ok
+ ✓ tests/roombook_regression.test.ts > R0 既有行为回归（starter 必绿） > R0-7 空日期统计为全零
+ ✓ tests/roombook_regression.test.ts > R0 既有行为回归（starter 必绿） > R0-8 取消已存在预订单返回 200 且状态变为 cancelled
+ ✓ tests/roombook_regression.test.ts > R0 既有行为回归（starter 必绿） > R0-9 营业时段与时间区间校验保持不变
+ ✓ tests/roombook_regression.test.ts > R0 既有行为回归（starter 必绿） > R0-10 时间格式非法返回 422 TIME_INVALID
+
+ Test Files  2 passed (2)
+      Tests  25 passed (25)
+   Start at  14:16:37
+   Duration  370ms (transform 84ms, setup 0ms, collect 108ms, tests 73ms, environment 0ms, prepare 60ms)
+
