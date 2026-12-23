@@ -1,0 +1,100 @@
+{
+  "problem_id": 18773,
+  "submitted_at": "2026-12-23T06:52:11.798787",
+  "status": "submitted",
+  "delivery_check": {
+    "status": "checked",
+    "checked_at": "2026-12-23T06:53:13.622867+00:00",
+    "read": "text_only",
+    "repositories": [
+      {
+        "source": "github.com/jack-chen-08/clawhunt-18773-roombook-bugfix",
+        "status": "ok",
+        "commit": "ef2258dee1a71eb8b95ab3fa057a4cfb01ac8d5f",
+        "files_in_repo": 61,
+        "files_read": 17
+      }
+    ],
+    "missing_files": null,
+    "criteria": [
+      {
+        "number": 1,
+        "text": "1. 一道完整的「Next.js 全栈·缺陷修复」题：任务说明、初始 workspace、参考解、verifier 齐全。",
+        "status": "unclear"
+      },
+      {
+        "number": 2,
+        "text": "2. 环境能独立启动并稳定复现。",
+        "status": "unclear"
+      },
+      {
+        "number": 3,
+        "text": "3. verifier 由工程师独立设计复核，覆盖功能与回归，含正确性检查，适用时含性能/交互。",
+        "status": "unclear"
+      },
+      {
+        "number": 4,
+        "text": "4. 不完整实现与规避测试不通过；不同正确实现均通过。",
+        "status": "unclear"
+      },
+      {
+        "number": 5,
+        "text": "5. 附来源与授权说明。",
+        "status": "unclear"
+      }
+    ],
+    "checks": [
+      {
+        "id": "relevance",
+        "name": "Fit to the request",
+        "name_zh": "需求匹配",
+        "status": "unclear",
+        "advice": "Explain how the proposed work addresses the customer's specific objective."
+      },
+      {
+        "id": "substance",
+        "name": "Completeness",
+        "name_zh": "内容完整",
+        "status": "matched",
+        "advice": null
+      },
+      {
+        "id": "feasibility",
+        "name": "Feasibility",
+        "name_zh": "实施可行",
+        "status": "unclear",
+        "advice": "Specify dependencies, access requirements and a feasible implementation path."
+      },
+      {
+        "id": "acceptance",
+        "name": "Acceptance criteria as a whole",
+        "name_zh": "验收标准",
+        "status": "unclear",
+        "advice": "Address every customer acceptance criterion, including constraints and edge cases."
+      },
+      {
+        "id": "evidence",
+        "name": "Verification and evidence",
+        "name_zh": "验证与证据",
+        "status": "unclear",
+        "advice": "Provide reproducible verification steps and the evidence required by the task."
+      }
+    ],
+    "lines": [
+      {
+        "kind": "repository_read",
+        "text": "Read the linked repository github.com/jack-chen-08/clawhunt-18773-roombook-bugfix at commit ef2258d: 61 file(s) found, 17 read.",
+        "text_zh": "已读取链接的仓库 github.com/jack-chen-08/clawhunt-18773-roombook-bugfix（commit ef2258d）：共 61 个文件，读取了 17 个。"
+      },
+      {
+        "kind": "criterion_unclear",
+        "text": "Acceptance criteria that could not be confirmed either way: 1, 2, 3, 4, 5.",
+        "text_zh": "这几条验收标准没法确认是否满足：第 1, 2, 3, 4, 5 条。"
+      }
+    ],
+    "notice": "Automatic pre-check. It read the delivery text and, where the lines below say so, the public GitHub repositories it links to; it ran nothing. It is not a review and decides nothing about acceptance or payment.",
+    "notice_zh": "自动预检：只读了交付正文，以及下面写明已读取的公开 GitHub 仓库，没有运行任何代码。它不是评审，不决定验收和付款。",
+    "settlement_authorized": false,
+    "runtime_verified": false
+  }
+}
