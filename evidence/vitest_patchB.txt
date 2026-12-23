@@ -85,18 +85,18 @@ AssertionError: expected { date: '2026-03-02', …(3) } to deeply equal { date: 
 +   "revenue_cents": 41100,
   }
 
- ❯ tests/roombook_bugfix.test.ts:178:24
-    176|     expect(P({ start: '13:00', end: '13:30' }).status).toBe(201)
-    177|     const after = handleStats(db(), { date: '2026-03-02' })
-    178|     expect(after.body).toEqual({
+ ❯ tests/roombook_bugfix.test.ts:197:24
+    195|     expect(P({ start: '13:00', end: '13:30' }).status).toBe(201)
+    196|     const after = handleStats(db(), { date: '2026-03-02' })
+    197|     expect(after.body).toEqual({
        |                        ^
-    179|       date: '2026-03-02',
-    180|       bookings: 9,
+    198|       date: '2026-03-02',
+    199|       bookings: 9,
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
 
  Test Files  1 failed | 1 passed (2)
       Tests  3 failed | 22 passed (25)
-   Start at  14:16:36
-   Duration  390ms (transform 86ms, setup 0ms, collect 105ms, tests 94ms, environment 0ms, prepare 56ms)
+   Start at  14:33:09
+   Duration  418ms (transform 90ms, setup 0ms, collect 109ms, tests 102ms, environment 0ms, prepare 62ms)
 

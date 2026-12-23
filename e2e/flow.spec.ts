@@ -50,7 +50,7 @@ test('E5 刷新后取消状态仍来自服务端', async ({ page }) => {
 test('E6 当日收入随取消下降且按半小时取整累计', async ({ page }) => {
   await page.goto('/')
   await page.getByTestId('date-input').fill('2026-03-04')
-  await expect(page.getByTestId('stats-revenue')).toHaveText('232.50')
+  await expect(page.getByTestId('stats-revenue')).toHaveText('196.50')
   await page.getByTestId('cancel-16').click()
-  await expect(page.getByTestId('stats-revenue')).toHaveText('202.50')
+  await expect(page.getByTestId('stats-revenue')).toHaveText('166.50')
 })

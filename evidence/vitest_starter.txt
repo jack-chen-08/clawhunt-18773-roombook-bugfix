@@ -192,8 +192,8 @@ AssertionError: expected [ { id: 1, room_id: 1, …(10) }, …(3) ] to have a le
      79|     expect(r.body.total).toBe(9)
      80|     expect(r.body.items as Array<{ id: number }>).toHaveLength(1)
        |                                                   ^
-     81|   })
-     82| 
+     81|     // page_size 超上限被钳到 50 并回显生效值
+     82|     const big = handleList(db(), { date: '2026-03-02', page: 1, page_s…
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯
 
@@ -206,13 +206,13 @@ AssertionError: expected 9 to be 3 // Object.is equality
 - 3
 + 9
 
- ❯ tests/roombook_bugfix.test.ts:86:26
-     84|     const r = handleList(db(), { date: '2026-03-02', room_id: 1, page:…
-     85|     expect(r.status).toBe(200)
-     86|     expect(r.body.total).toBe(3)
+ ❯ tests/roombook_bugfix.test.ts:90:26
+     88|     const r = handleList(db(), { date: '2026-03-02', room_id: 1, page:…
+     89|     expect(r.status).toBe(200)
+     90|     expect(r.body.total).toBe(3)
        |                          ^
-     87|     const items = r.body.items as Array<{ id: number; room_id: number …
-     88|     expect(items).toHaveLength(3)
+     91|     const items = r.body.items as Array<{ id: number; room_id: number …
+     92|     expect(items).toHaveLength(3)
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
 
@@ -237,13 +237,13 @@ AssertionError: expected [ 1, 2, 3, 4, 5, 6, 7, 8, 9 ] to deeply equal [ 8, 1, 4
     9,
   ]
 
- ❯ tests/roombook_bugfix.test.ts:103:17
-    101|     expect(r.status).toBe(200)
-    102|     const ids = (r.body.items as Array<{ id: number }>).map((x) => x.i…
-    103|     expect(ids).toEqual([8, 1, 4, 2, 3, 6, 5, 7, 9])
+ ❯ tests/roombook_bugfix.test.ts:111:17
+    109|     expect(r.status).toBe(200)
+    110|     const ids = (r.body.items as Array<{ id: number }>).map((x) => x.i…
+    111|     expect(ids).toEqual([8, 1, 4, 2, 3, 6, 5, 7, 9])
        |                 ^
-    104|   })
-    105| })
+    112|   })
+    113| })
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯
 
@@ -256,13 +256,13 @@ AssertionError: expected 200 to be 409 // Object.is equality
 - 409
 + 200
 
- ❯ tests/roombook_bugfix.test.ts:110:22
-    108|   it('F6-1 重复取消返回 409 BOOKING_ALREADY_CANCELLED', () => {
-    109|     const r = handleCancel(db(), 2)
-    110|     expect(r.status).toBe(409)
+ ❯ tests/roombook_bugfix.test.ts:118:22
+    116|   it('F6-1 重复取消返回 409 BOOKING_ALREADY_CANCELLED', () => {
+    117|     const r = handleCancel(db(), 2)
+    118|     expect(r.status).toBe(409)
        |                      ^
-    111|     expect(r.body).toEqual({
-    112|       code: 'BOOKING_ALREADY_CANCELLED',
+    119|     expect(r.body).toEqual({
+    120|       code: 'BOOKING_ALREADY_CANCELLED',
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯
 
@@ -272,13 +272,13 @@ AssertionError: expected 'undefined' to be 'string' // Object.is equality
 Expected: "string"
 Received: "undefined"
 
- ❯ tests/roombook_bugfix.test.ts:123:23
-    121|     expect(r.body.status).toBe('cancelled')
-    122|     const ts = r.body.cancelled_at as string
-    123|     expect(typeof ts).toBe('string')
+ ❯ tests/roombook_bugfix.test.ts:131:23
+    129|     expect(r.body.status).toBe('cancelled')
+    130|     const ts = r.body.cancelled_at as string
+    131|     expect(typeof ts).toBe('string')
        |                       ^
-    124|     expect(Number.isNaN(Date.parse(ts))).toBe(false)
-    125|     const row = db().prepare('SELECT cancelled_at FROM bookings WHERE …
+    132|     expect(Number.isNaN(Date.parse(ts))).toBe(false)
+    133|     const row = db().prepare('SELECT cancelled_at FROM bookings WHERE …
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/15]⎯
 
@@ -297,13 +297,13 @@ AssertionError: expected { code: 'BOOKING_CONFLICT', …(2) } to deeply equal { 
 +   "message": "该时段与已有预订冲突",
   }
 
- ❯ tests/roombook_bugfix.test.ts:138:25
-    136|     const second = P({ start: '13:00', end: '13:30', title: '重复保护'…
-    137|     expect(second.status).toBe(409)
-    138|     expect(second.body).toEqual({
+ ❯ tests/roombook_bugfix.test.ts:146:25
+    144|     const second = P({ start: '13:00', end: '13:30', title: '重复保护'…
+    145|     expect(second.status).toBe(409)
+    146|     expect(second.body).toEqual({
        |                         ^
-    139|       code: 'DUPLICATE_BOOKING',
-    140|       field: null,
+    147|       code: 'DUPLICATE_BOOKING',
+    148|       field: null,
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/15]⎯
 
@@ -316,13 +316,13 @@ AssertionError: expected [ { id: 1, room_id: 1, …(10) }, …(4) ] to have a le
 - 4
 + 5
 
- ❯ tests/roombook_bugfix.test.ts:159:53
-    157|       const r = handleList(db(), { date: '2026-03-02', page: 2, page_s…
-    158|       const ms = Number(process.hrtime.bigint() - t0) / 1e6
-    159|       expect(r.body.items as Array<{ id: number }>).toHaveLength(4)
+ ❯ tests/roombook_bugfix.test.ts:178:53
+    176|       const r = handleList(db(), { date: '2026-03-02', page: 2, page_s…
+    177|       const ms = Number(process.hrtime.bigint() - t0) / 1e6
+    178|       expect(r.body.items as Array<{ id: number }>).toHaveLength(4)
        |                                                     ^
-    160|       samples.push(ms)
-    161|     }
+    179|       samples.push(ms)
+    180|     }
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/15]⎯
 
@@ -342,18 +342,18 @@ AssertionError: expected { date: '2026-03-02', …(3) } to deeply equal { date: 
 +   "revenue_cents": 41100,
   }
 
- ❯ tests/roombook_bugfix.test.ts:170:23
-    168|     const base = handleStats(db(), { date: '2026-03-02' })
-    169|     expect(base.status).toBe(200)
-    170|     expect(base.body).toEqual({
+ ❯ tests/roombook_bugfix.test.ts:189:23
+    187|     const base = handleStats(db(), { date: '2026-03-02' })
+    188|     expect(base.status).toBe(200)
+    189|     expect(base.body).toEqual({
        |                       ^
-    171|       date: '2026-03-02',
-    172|       bookings: 8,
+    190|       date: '2026-03-02',
+    191|       bookings: 8,
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/15]⎯
 
  Test Files  1 failed | 1 passed (2)
       Tests  15 failed | 10 passed (25)
-   Start at  14:16:33
-   Duration  378ms (transform 87ms, setup 0ms, collect 110ms, tests 59ms, environment 0ms, prepare 66ms)
+   Start at  14:33:06
+   Duration  361ms (transform 91ms, setup 0ms, collect 107ms, tests 58ms, environment 0ms, prepare 56ms)
 

@@ -48,7 +48,7 @@ bash scripts/run_all_variants.sh                         # 重建全部变体矩
 
 - Node v22.23.5、npm 10.9.9、next 14.2.33、react 18.3.1、better-sqlite3 11.10.0、vitest 2.1.8、@playwright/test（Chromium）。
 - 种子：rooms 6（rate 2400–6000 分/时）、bookings 18（2026-03-02 9 条含 1 条 cancelled、03-03 6 条、03-04 3 条）。
-- 2026-03-02 booked 收入 38100 分（540 分钟）；2026-03-03 收入 25200 分；2026-03-04 收入 23250 分。
+- 2026-03-02 booked 收入 38100 分（540 分钟）；2026-03-03 收入 25200 分；2026-03-04 收入 19650 分。
 
 ## 授权
 

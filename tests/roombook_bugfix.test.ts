@@ -78,6 +78,10 @@ describe('F4 列表分页与过滤', () => {
     expect(r.status).toBe(200)
     expect(r.body.total).toBe(9)
     expect(r.body.items as Array<{ id: number }>).toHaveLength(1)
+    // page_size 超上限被钳到 50 并回显生效值
+    const big = handleList(db(), { date: '2026-03-02', page: 1, page_size: 999 })
+    expect(big.status).toBe(200)
+    expect(big.body.page_size).toBe(50)
   })
 
   it('F4-3 带 room_id 过滤时 total 只计该会议室', () => {
@@ -87,6 +91,10 @@ describe('F4 列表分页与过滤', () => {
     const items = r.body.items as Array<{ id: number; room_id: number }>
     expect(items).toHaveLength(3)
     expect(items.every((x) => x.room_id === 1)).toBe(true)
+    // room_id 非整数 → 422 ROOM_FILTER_INVALID
+    const bad = handleList(db(), { date: '2026-03-02', room_id: 'abc' as unknown as number, page: 1, page_size: 20 })
+    expect(bad.status).toBe(422)
+    expect(bad.body.code).toBe('ROOM_FILTER_INVALID')
   })
 })
 
@@ -143,6 +151,17 @@ describe('F7 重复提交保护', () => {
     const other = P({ start: '13:00', end: '13:30', title: '重复保护', booker: '林岸' })
     expect(other.status).toBe(409)
     expect(other.body.code).toBe('BOOKING_CONFLICT')
+    // 60 秒窗口之外的同 slot 同 booker 旧预订不触发重复提交（应落到冲突判定）
+    const old = new Date(Date.now() - 5 * 60 * 1000).toISOString()
+    db()
+      .prepare(
+        `INSERT INTO bookings (room_id, title, booker, date, start_min, end_min, status, fee_cents, created_at, cancelled_at)
+         VALUES (?, ?, ?, ?, ?, ?, 'booked', ?, ?, NULL)`,
+      )
+      .run(2, '旧预订', '陈曦', '2026-03-02', 1050, 1110, 4500, old)
+    const later = P({ room_id: 2, start: '17:30', end: '18:30', title: '窗口外', booker: '陈曦' })
+    expect(later.status).toBe(409)
+    expect(later.body.code).toBe('BOOKING_CONFLICT')
   })
 })
 

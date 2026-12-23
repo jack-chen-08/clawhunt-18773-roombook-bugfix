@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""交付自检闸：8 组跑完后打印 RESULT: PASS / RESULT: FAIL。
+"""交付自检闸：9 组跑完后打印 RESULT: PASS / RESULT: FAIL。
 
 检查项
   1. starter 基线：R0-1..10 全绿、F*/P* 15 条全红
@@ -9,7 +9,7 @@
   5. alt1（JS 过滤+JS 排序切片）：25 条全绿
   6. alt2（COUNT 探冲突+位运算计费+条件更新）：25 条全绿
   7. e2e：6 条全绿
-  8. tests/ 与 e2e/ 未被改动（manifest 校验）
+  8. tests/、e2e/、vitest.config.ts、lib/seed.ts、lib/db.ts 未被改动（manifest 校验）
   9. 正文禁词扫描（待审标书 / batch / 2137 / 2201）
 
 用法: python3 rubric/verify_delivery.py [--skip-e2e]
@@ -89,16 +89,31 @@ def failures(res: dict[str, bool]) -> list[str]:
 
 
 def run_e2e(ref_dir: Path) -> tuple[bool, str]:
+    report = ref_dir / ".work" / "e2e_report.json"
+    report.parent.mkdir(parents=True, exist_ok=True)
+    if report.exists():
+        report.unlink()
+    env = dict(os.environ, PLAYWRIGHT_JSON_OUTPUT_NAME=str(report))
     p = subprocess.run(
-        ["npx", "playwright", "test", "--config", "e2e/playwright.config.ts"],
+        ["npx", "playwright", "test", "--config", "e2e/playwright.config.ts", "--reporter=json"],
         cwd=ref_dir,
+        env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
         check=False,
     )
-    tail = "\n".join(p.stdout.strip().splitlines()[-3:])
-    return p.returncode == 0 and "6 passed" in p.stdout, tail
+    stats: dict = {}
+    if report.exists():
+        stats = json.loads(report.read_text(encoding="utf-8")).get("stats", {})
+    ok = p.returncode == 0 and stats.get("expected") == 6 and stats.get("unexpected", 0) == 0
+    tail = (
+        f"expected={stats.get('expected')} unexpected={stats.get('unexpected')} "
+        f"skipped={stats.get('skipped')} flaky={stats.get('flaky')}"
+    )
+    if not ok:
+        tail += "\n" + "\n".join(p.stdout.strip().splitlines()[-3:])
+    return ok, tail
 
 
 def check_manifest() -> tuple[bool, str]:

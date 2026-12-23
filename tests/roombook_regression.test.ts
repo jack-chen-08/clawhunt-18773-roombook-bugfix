@@ -40,6 +40,8 @@ describe('R0 既有行为回归（starter 必绿）', () => {
     expect(r.body.room_id).toBe(5)
     expect(typeof r.body.id).toBe('number')
     expect(r.body.id as number).toBeGreaterThan(18)
+    // room 5 = 3600 分/时，60 分钟 = 2 段 × 1800 = 3600
+    expect(r.body.fee_cents).toBe(3600)
   })
 
   it('R0-3 日期格式非法返回 422 DATE_INVALID', () => {

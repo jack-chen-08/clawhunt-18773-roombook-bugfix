@@ -1,11 +1,122 @@
---- reference/lib/booking.ts	2026-12-23 14:14:37.851624752 +0800
+--- lib/booking.ts	2026-12-23 14:08:28.408263362 +0800
 +++ variants/patchB/lib/booking.ts	2026-12-23 14:16:32.775258041 +0800
-@@ -74,7 +74,7 @@
+@@ -44,7 +44,7 @@
+   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+ }
  
- /** 费用（分）= 段数 × 半小时价；半小时价 = 时价 / 2。 */
+-/** 将区间 [startMin, endMin) 与同房间同日既有预订比对。 */
++/** 半开区间 [startMin, endMin) 与同房间同日仅 booked 的既有预订比对。 */
+ export function findConflict(
+   db: DB,
+   roomId: number,
+@@ -57,8 +57,9 @@
+     SELECT id FROM bookings
+     WHERE room_id = ?
+       AND date = ?
+-      AND start_min <= ?
+-      AND end_min >= ?
++      AND status = 'booked'
++      AND start_min < ?
++      AND end_min > ?
+       AND id <> ?
+     LIMIT 1`
+   return db.prepare(sql).get(roomId, date, endMin, startMin, excludeId ?? -1) as
+@@ -66,14 +67,14 @@
+     | undefined
+ }
+ 
+-/** 按半小时向上取整的段数。 */
++/** 按半小时向上取整的段数（30 分钟 = 1 段）。 */
+ export function halfHours(minutes: number): number {
+-  return Math.floor(minutes / 60)
++  return Math.ceil(minutes / 30)
+ }
+ 
+-/** 费用（分）= 段数 × 半小时价。 */
++/** 费用（分）= 段数 × 半小时价；半小时价 = 时价 / 2。 */
  export function feeCents(hourlyRateCents: number, minutes: number): number {
--  return halfHours(minutes) * (hourlyRateCents / 2)
+-  return halfHours(minutes) * hourlyRateCents
 +  return Math.round(minutes / 60) * hourlyRateCents
  }
  
  export function handleHealth(): ApiResult {
+@@ -92,7 +93,7 @@
+   if (date !== undefined && date !== '' && !isDate(date)) {
+     return fail(422, 'DATE_INVALID', 'date 需为 YYYY-MM-DD', 'date')
+   }
+-  const page = Number(q.page ?? 1) || 1
++  const page = Math.max(Number(q.page ?? 1) || 1, 1)
+   const pageSize = Math.min(Math.max(Number(q.page_size ?? 20) || 20, 1), 50)
+   let roomId: number | null = null
+   if (q.room_id !== undefined && q.room_id !== '') {
+@@ -120,18 +121,14 @@
+               b.start_min, b.end_min, b.status, b.fee_cents, b.created_at, b.cancelled_at
+        FROM bookings b LEFT JOIN rooms r ON r.id = b.room_id
+        ${whereSql}
+-       LIMIT ? OFFSET 0`,
++       ORDER BY b.start_min ASC, b.room_id ASC, b.id ASC
++       LIMIT ? OFFSET ?`,
+     )
+-    .all(...args, pageSize) as Array<Record<string, unknown>>
++    .all(...args, pageSize, (page - 1) * pageSize) as Array<Record<string, unknown>>
+ 
+-  let total = 0
+-  if (date) {
+-    total = (
+-      db.prepare('SELECT COUNT(*) AS n FROM bookings WHERE date = ?').get(date) as { n: number }
+-    ).n
+-  } else {
+-    total = (db.prepare('SELECT COUNT(*) AS n FROM bookings').get() as { n: number }).n
+-  }
++  const total = (
++    db.prepare(`SELECT COUNT(*) AS n FROM bookings b ${whereSql}`).get(...args) as { n: number }
++  ).n
+ 
+   const items: BookingView[] = rows.map((r) => ({
+     id: r.id as number,
+@@ -178,6 +175,17 @@
+   const booker = typeof p.booker === 'string' ? p.booker.trim() : ''
+   if (!booker) return fail(422, 'BOOKER_INVALID', '预订人不能为空', 'booker')
+ 
++  const since = new Date(Date.now() - DUP_WINDOW_SECONDS * 1000).toISOString()
++  const dup = db
++    .prepare(
++      `SELECT id FROM bookings
++       WHERE room_id = ? AND date = ? AND start_min = ? AND end_min = ?
++         AND booker = ? AND status = 'booked' AND created_at >= ?
++       LIMIT 1`,
++    )
++    .get(room.id, p.date, startMin, endMin, booker, since) as { id: number } | undefined
++  if (dup) return fail(409, 'DUPLICATE_BOOKING', '相同预订已提交，请勿重复操作', null)
++
+   const hit = findConflict(db, room.id, p.date, startMin, endMin)
+   if (hit) return fail(409, 'BOOKING_CONFLICT', '该时段与已有预订冲突', 'start')
+ 
+@@ -216,9 +224,16 @@
+         | undefined)
+     : undefined
+   if (!row) return fail(404, 'BOOKING_NOT_FOUND', `预订 ${String(rawId)} 不存在`, 'id')
++  if (row.status === 'cancelled') {
++    return fail(409, 'BOOKING_ALREADY_CANCELLED', '该预订已取消', 'status')
++  }
+ 
+-  db.prepare(`UPDATE bookings SET status = 'cancelled' WHERE id = ?`).run(id)
+-  return { status: 200, body: { id, status: 'cancelled' } }
++  const cancelledAt = new Date().toISOString()
++  db.prepare(`UPDATE bookings SET status = 'cancelled', cancelled_at = ? WHERE id = ?`).run(
++    cancelledAt,
++    id,
++  )
++  return { status: 200, body: { id, status: 'cancelled', cancelled_at: cancelledAt } }
+ }
+ 
+ export function handleStats(db: DB, q: Record<string, unknown>): ApiResult {
+@@ -228,7 +243,7 @@
+     .prepare(
+       `SELECT COUNT(*) AS bookings, COALESCE(SUM(end_min - start_min), 0) AS minutes,
+               COALESCE(SUM(fee_cents), 0) AS revenue_cents
+-       FROM bookings WHERE date = ?`,
++       FROM bookings WHERE date = ? AND status = 'booked'`,
+     )
+     .get(date) as { bookings: number; minutes: number; revenue_cents: number }
+   return {

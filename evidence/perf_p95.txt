@@ -1,3 +1,2 @@
-P1 p50=0.107ms p95=0.138ms max=0.253ms n=200
- Test Files  1 passed (1)
+P1 p50=0.106ms p95=0.145ms max=0.337ms n=200
       Tests  1 passed (1)

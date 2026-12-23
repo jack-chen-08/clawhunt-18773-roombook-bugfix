@@ -49,5 +49,5 @@ export const SEED_BOOKINGS: SeedBooking[] = [
   { id: 15, room_id: 6, title: '全员会', booker: '沈观', date: '2026-03-03', start_min: 960, end_min: 1080, status: 'booked', fee_cents: 9600, created_at: '2026-02-26T02:50:00Z', cancelled_at: null },
   { id: 16, room_id: 1, title: '早间朗读', booker: '陈曦', date: '2026-03-04', start_min: 420, end_min: 480, status: 'booked', fee_cents: 3000, created_at: '2026-02-27T02:00:00Z', cancelled_at: null },
   { id: 17, room_id: 2, title: '午餐会', booker: '何雨', date: '2026-03-04', start_min: 720, end_min: 750, status: 'booked', fee_cents: 2250, created_at: '2026-02-27T02:10:00Z', cancelled_at: null },
-  { id: 18, room_id: 6, title: '外部审计', booker: '沈观', date: '2026-03-04', start_min: 540, end_min: 720, status: 'booked', fee_cents: 18000, created_at: '2026-02-27T02:20:00Z', cancelled_at: null },
+  { id: 18, room_id: 6, title: '外部审计', booker: '沈观', date: '2026-03-04', start_min: 540, end_min: 720, status: 'booked', fee_cents: 14400, created_at: '2026-02-27T02:20:00Z', cancelled_at: null },
 ]
